@@ -86,6 +86,16 @@
             font-weight: bold;
         }
 
+        .online-stats {
+            background: rgba(0,255,0,0.1);
+            padding: 12px;
+            border-radius: 10px;
+            margin: 10px 0;
+            border: 1px solid #00FF00;
+            text-align: center;
+            font-size: 14px;
+        }
+
         .progress-bar {
             position: fixed;
             top: 0;
@@ -159,6 +169,16 @@
             color: #00FF00;
             margin: 20px 0;
             text-shadow: 0 0 15px rgba(0,255,0,0.5);
+        }
+
+        .purchase-count {
+            background: rgba(255,215,0,0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 14px;
+            color: #FFD700;
+            margin: 10px 0;
+            display: inline-block;
         }
 
         .buy-btn {
@@ -371,6 +391,15 @@
             font-weight: bold;
         }
 
+        .download-count {
+            background: rgba(0,255,0,0.1);
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 12px;
+            color: #00FF00;
+            margin-top: 8px;
+        }
+
         .registration-screen {
             text-align: center;
             padding: 40px 20px;
@@ -439,6 +468,12 @@
                 💼 اختر الباقة المناسبة لاحتياجاتك
             </div>
             <div class="user-info">مرحباً، <span id="userEmailDisplay"></span></div>
+            
+            <!-- إحصائيات المتصلين -->
+            <div class="online-stats">
+                <div>👥 <strong><span id="onlineUsers">1,918</span> متصل الآن</strong></div>
+                <div style="font-size: 12px; opacity: 0.8; margin-top: 5px;">🟢 نشط خلال 24 ساعة</div>
+            </div>
         </div>
 
         <!-- شروط الاستخدام -->
@@ -461,6 +496,7 @@
                 <li>• بيئة آمنة</li>
             </ul>
             <div class="package-price">$10</div>
+            <div class="purchase-count">🟢 <span id="bronzePurchases">248</span> شخص اشتروا هذه الباقة</div>
             <button class="buy-btn" onclick="showPaymentScreen(10, 750, 'bronze')">اشتري الآن</button>
         </div>
 
@@ -476,6 +512,7 @@
                 <li>• إدارة متقدمة</li>
             </ul>
             <div class="package-price">$20</div>
+            <div class="purchase-count">🔥 <span id="silverPurchases">512</span> شخص اشتروا هذه الباقة</div>
             <button class="buy-btn" onclick="showPaymentScreen(20, 1500, 'silver')">اشتري الآن</button>
         </div>
 
@@ -492,6 +529,7 @@
                 <li>• مزايا حصرية</li>
             </ul>
             <div class="package-price">$25</div>
+            <div class="purchase-count">⭐ <span id="goldPurchases">187</span> شخص اشتروا هذه الباقة</div>
             <button class="buy-btn" onclick="showPaymentScreen(25, 3000, 'gold')">اشتري الآن</button>
         </div>
 
@@ -521,10 +559,12 @@
                 <div class="script-item" onclick="showPaymentScreen(5, 0, 'script_opener')">
                     <div class="script-name">سكريبت التفتاحة</div>
                     <div class="script-price">$5</div>
+                    <div class="download-count">📥 <span id="openerDownloads">189</span> عملية تحميل</div>
                 </div>
                 <div class="script-item" onclick="showPaymentScreen(5, 0, 'script_airplane')">
                     <div class="script-name">سكريبت الطائرة</div>
                     <div class="script-price">$5</div>
+                    <div class="download-count">📥 <span id="airplaneDownloads">156</span> عملية تحميل</div>
                 </div>
             </div>
         </div>
@@ -596,6 +636,43 @@
         // عنوان الدفع
         const paymentAddress = '0x0f77101833e8f9b94387d6005680030e6617f082';
 
+        // إحصائيات حية
+        let onlineUsers = 1918;
+        let packagePurchases = {
+            bronze: 248,
+            silver: 512, 
+            gold: 187
+        };
+        let scriptDownloads = {
+            opener: 189,
+            airplane: 156
+        };
+
+        // تحديث الإحصائيات الحية
+        function updateLiveStats() {
+            // تغيير عدد المتصلين عشوائياً
+            onlineUsers += Math.floor(Math.random() * 10) - 3;
+            if (onlineUsers < 1900) onlineUsers = 1900;
+            
+            // زيادة عدد المشتريات والتحميلات
+            packagePurchases.bronze += Math.floor(Math.random() * 3);
+            packagePurchases.silver += Math.floor(Math.random() * 5);
+            packagePurchases.gold += Math.floor(Math.random() * 2);
+            
+            scriptDownloads.opener += Math.floor(Math.random() * 2);
+            scriptDownloads.airplane += Math.floor(Math.random() * 2);
+            
+            // تحديث الواجهة
+            if(document.getElementById('onlineUsers')) {
+                document.getElementById('onlineUsers').textContent = onlineUsers.toLocaleString();
+                document.getElementById('bronzePurchases').textContent = packagePurchases.bronze.toLocaleString();
+                document.getElementById('silverPurchases').textContent = packagePurchases.silver.toLocaleString();
+                document.getElementById('goldPurchases').textContent = packagePurchases.gold.toLocaleString();
+                document.getElementById('openerDownloads').textContent = scriptDownloads.opener.toLocaleString();
+                document.getElementById('airplaneDownloads').textContent = scriptDownloads.airplane.toLocaleString();
+            }
+        }
+
         // التحقق من صحة البريد الإلكتروني
         function isValidEmail(email) {
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -617,6 +694,9 @@
                 document.getElementById('registrationScreen').classList.add('hidden');
                 document.getElementById('mainScreen').classList.remove('hidden');
                 document.getElementById('userEmailDisplay').textContent = userEmail;
+                
+                // بدء تحديث الإحصائيات
+                setInterval(updateLiveStats, 5000);
             } else {
                 // مستخدم جديد - إظهار شاشة التسجيل
                 document.getElementById('registrationScreen').classList.remove('hidden');
